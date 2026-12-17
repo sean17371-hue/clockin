@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>打卡</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #ffffff; --ink: #1f2a24; --muted: #6b756f; --line: #e2ddd2;
+    --in: #1f7a4d; --in-dark: #17603c; --out: #c2571a; --out-dark: #9c4513;
+    --warn-bg: #fff4d6; --warn-ink: #7a5200; --err-bg: #fde4e1; --err-ink: #8f1d12;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 18px; line-height: 1.5;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .who { font-size: 22px; font-weight: 700; word-break: break-word; }
+  .date { color: var(--muted); font-size: 16px; }
+  .clock { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; text-align: center; margin: 4px 0; }
+  select.lang { font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .btns { display: grid; gap: 14px; }
+  button.punch {
+    border: 0; border-radius: 20px; color: #fff; font-size: 30px; font-weight: 800;
+    padding: 30px 16px; width: 100%; cursor: pointer; font-family: inherit;
+    box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .05s;
+  }
+  button.punch:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+  button.punch:disabled { opacity: .45; cursor: default; }
+  button.in { background: var(--in); } button.in:active { background: var(--in-dark); }
+  button.out { background: var(--out); } button.out:active { background: var(--out-dark); }
+  button.punch small { display: block; font-size: 16px; font-weight: 500; opacity: .9; margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 16px; color: var(--muted); font-weight: 600; }
+  .msg { border-radius: 16px; padding: 16px; font-size: 18px; }
+  .msg.ok { background: #e3f3ea; color: #124a2e; }
+  .msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .msg.err { background: var(--err-bg); color: var(--err-ink); }
+  .msg .big { font-size: 26px; font-weight: 800; display: block; }
+  .msg button { margin-top: 12px; font: inherit; font-weight: 700; padding: 12px 16px; border-radius: 12px; border: 1px solid currentColor; background: transparent; color: inherit; width: 100%; }
+  ul.today { list-style: none; margin: 0; padding: 0; }
+  ul.today li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  ul.today li:first-child { border-top: 0; }
+  .tag { font-weight: 700; min-width: 3.5em; }
+  .tag.in { color: var(--in); } .tag.out { color: var(--out); }
+  .time { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .site { color: var(--muted); font-size: 16px; }
+  .empty { color: var(--muted); }
+  input.code { width: 100%; font-size: 30px; text-align: center; letter-spacing: 6px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); font-family: inherit; }
+  button.plain { width: 100%; margin-top: 12px; font: inherit; font-size: 22px; font-weight: 800; padding: 16px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; }
+  .demo { text-align: center; font-size: 14px; color: var(--warn-ink); background: var(--warn-bg); border-radius: 10px; padding: 6px 10px; }
+  .hidden { display: none !important; }
+  .spin { text-align: center; color: var(--muted); padding: 40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demoBar" class="demo hidden"></div>
+
+  <header>
+    <div>
+      <div class="who" id="who">&nbsp;</div>
+      <div class="date" id="date"></div>
+    </div>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="zh">中文</option>
+      <option value="id">Indonesia</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="th">ไทย</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+
+  <div class="clock" id="clock">--:--</div>
+
+  <div id="loading" class="spin"></div>
+
+  <div id="bindBox" class="card hidden">
+    <h2 id="bindTitle"></h2>
+    <input class="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+    <button class="plain" id="bindBtn"></button>
+  </div>
+
+  <div id="main" class="hidden">
+    <div class="btns">
+      <button class="punch in" id="btnIn"></button>
+      <button class="punch out" id="btnOut"></button>
+    </div>
+  </div>
+
+  <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+
+  <div id="todayBox" class="card hidden">
+    <h2 id="todayTitle"></h2>
+    <ul class="today" id="today"></ul>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ * 設定：安裝時只要改這兩行
+ *   LIFF_ID ：LINE Developers 後台給的 LIFF ID
+ *   API_URL ：Google Apps Script 部署後給的網址（結尾是 /exec）
+ * 兩個都留空時，頁面會進入「示範模式」，不會送出任何資料。
+ * ============================================================ */
+const CONFIG = {
+  LIFF_ID: '2013246343-uxpOMwVG',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxzmGF-vqNO02HMoA7nmyXjIXbYaPO_ZD8FfG_m30Hwc-npC-8QhLJgxRl0iOoJI1uC/exec'
+};
+
+const T = {
+  zh: { in: '上班', out: '下班', inHint: '到工地時按', outHint: '離開時按', loading: '載入中…', locating: '正在取得位置…',
+        sending: '傳送中…', okIn: '上班打卡成功', okOut: '下班打卡成功', today: '今天的紀錄', none: '今天還沒有打卡',
+        bindTitle: '第一次使用：請輸入公司給你的綁定碼', bindBtn: '確認', badCode: '綁定碼不對，請再確認一次',
+        usedCode: '這組綁定碼已經有人用了，請找主管', inactive: '這個帳號已停用，請找主管',
+        noLoc: '拿不到手機位置', noLocHelp: '請到手機「設定」允許 LINE 使用位置，再按一次。', sendAnyway: '先不管位置，直接打卡',
+        outside: '已記錄。位置不在工地範圍內，主管會再確認。', noLocSaved: '已記錄（沒有位置）。主管會再確認。',
+        dup: '已記錄。你剛剛已經打過一次了。', inaccurate: '已記錄。手機定位不太準。',
+        netErr: '網路有問題，沒有打卡成功，請再按一次。', authErr: '登入過期了，請關掉這個畫面再重新打開。',
+        configErr: '系統還沒設定好，請找主管。', serverErr: '系統出錯了，沒有打卡成功。請告訴主管。',
+        demo: '示範模式：不會送出任何資料', demoName: '示範員工' },
+  id: { in: 'Masuk', out: 'Pulang', inHint: 'Tekan saat tiba', outHint: 'Tekan saat pulang', loading: 'Memuat…', locating: 'Mengambil lokasi…',
+        sending: 'Mengirim…', okIn: 'Absen masuk berhasil', okOut: 'Absen pulang berhasil', today: 'Catatan hari ini', none: 'Belum ada absen hari ini',
+        bindTitle: 'Pertama kali: masukkan kode dari perusahaan', bindBtn: 'OK', badCode: 'Kode salah, coba lagi',
+        usedCode: 'Kode ini sudah dipakai. Hubungi atasan.', inactive: 'Akun ini tidak aktif. Hubungi atasan.',
+        noLoc: 'Lokasi tidak didapat', noLocHelp: 'Izinkan LINE memakai lokasi di Pengaturan HP, lalu tekan lagi.', sendAnyway: 'Absen tanpa lokasi',
+        outside: 'Tercatat. Lokasi di luar area kerja, atasan akan memeriksa.', noLocSaved: 'Tercatat (tanpa lokasi). Atasan akan memeriksa.',
+        dup: 'Tercatat. Anda baru saja absen.', inaccurate: 'Tercatat. Lokasi HP kurang akurat.',
+        netErr: 'Jaringan bermasalah, absen gagal. Tekan lagi.', authErr: 'Sesi habis. Tutup layar ini lalu buka lagi.',
+        configErr: 'Sistem belum siap. Hubungi atasan.', serverErr: 'Sistem error, absen gagal. Beri tahu atasan.',
+        demo: 'Mode demo: tidak ada data yang dikirim', demoName: 'Karyawan demo' },
+  vi: { in: 'Vào ca', out: 'Tan ca', inHint: 'Bấm khi đến nơi', outHint: 'Bấm khi về', loading: 'Đang tải…', locating: 'Đang lấy vị trí…',
+        sending: 'Đang gửi…', okIn: 'Chấm công vào ca thành công', okOut: 'Chấm công tan ca thành công', today: 'Hôm nay', none: 'Hôm nay chưa chấm công',
+        bindTitle: 'Lần đầu: nhập mã công ty đưa cho bạn', bindBtn: 'Xác nhận', badCode: 'Mã không đúng, hãy kiểm tra lại',
+        usedCode: 'Mã này đã có người dùng. Hãy báo quản lý.', inactive: 'Tài khoản đã ngừng. Hãy báo quản lý.',
+        noLoc: 'Không lấy được vị trí', noLocHelp: 'Vào Cài đặt điện thoại, cho phép LINE dùng vị trí, rồi bấm lại.', sendAnyway: 'Chấm công không có vị trí',
+        outside: 'Đã ghi. Vị trí ngoài công trường, quản lý sẽ kiểm tra.', noLocSaved: 'Đã ghi (không có vị trí). Quản lý sẽ kiểm tra.',
+        dup: 'Đã ghi. Bạn vừa chấm công rồi.', inaccurate: 'Đã ghi. Định vị không chính xác lắm.',
+        netErr: 'Lỗi mạng, chưa chấm công được. Hãy bấm lại.', authErr: 'Hết phiên. Hãy đóng màn hình này rồi mở lại.',
+        configErr: 'Hệ thống chưa sẵn sàng. Hãy báo quản lý.', serverErr: 'Lỗi hệ thống, chưa chấm công được. Hãy báo quản lý.',
+        demo: 'Chế độ thử: không gửi dữ liệu', demoName: 'Nhân viên thử' },
+  th: { in: 'เข้างาน', out: 'เลิกงาน', inHint: 'กดเมื่อมาถึง', outHint: 'กดเมื่อกลับ', loading: 'กำลังโหลด…', locating: 'กำลังหาตำแหน่ง…',
+        sending: 'กำลังส่ง…', okIn: 'ลงเวลาเข้างานสำเร็จ', okOut: 'ลงเวลาเลิกงานสำเร็จ', today: 'วันนี้', none: 'วันนี้ยังไม่ได้ลงเวลา',
+        bindTitle: 'ครั้งแรก: ใส่รหัสที่บริษัทให้', bindBtn: 'ยืนยัน', badCode: 'รหัสไม่ถูกต้อง ลองอีกครั้ง',
+        usedCode: 'รหัสนี้ถูกใช้แล้ว กรุณาแจ้งหัวหน้า', inactive: 'บัญชีนี้ถูกปิด กรุณาแจ้งหัวหน้า',
+        noLoc: 'หาตำแหน่งไม่ได้', noLocHelp: 'ไปที่การตั้งค่ามือถือ อนุญาตให้ LINE ใช้ตำแหน่ง แล้วกดอีกครั้ง', sendAnyway: 'ลงเวลาโดยไม่มีตำแหน่ง',
+        outside: 'บันทึกแล้ว ตำแหน่งอยู่นอกพื้นที่งาน หัวหน้าจะตรวจสอบ', noLocSaved: 'บันทึกแล้ว (ไม่มีตำแหน่ง) หัวหน้าจะตรวจสอบ',
+        dup: 'บันทึกแล้ว คุณเพิ่งลงเวลาไป', inaccurate: 'บันทึกแล้ว ตำแหน่งมือถือไม่ค่อยแม่น',
+        netErr: 'เครือข่ายมีปัญหา ลงเวลาไม่สำเร็จ กดอีกครั้ง', authErr: 'หมดเวลาเข้าสู่ระบบ ปิดหน้านี้แล้วเปิดใหม่',
+        configErr: 'ระบบยังไม่พร้อม กรุณาแจ้งหัวหน้า', serverErr: 'ระบบผิดพลาด ลงเวลาไม่สำเร็จ กรุณาแจ้งหัวหน้า',
+        demo: 'โหมดทดลอง: ไม่มีการส่งข้อมูล', demoName: 'พนักงานทดลอง' },
+  en: { in: 'Clock in', out: 'Clock out', inHint: 'Tap when you arrive', outHint: 'Tap when you leave', loading: 'Loading…', locating: 'Getting location…',
+        sending: 'Sending…', okIn: 'Clocked in', okOut: 'Clocked out', today: 'Today', none: 'No records today',
+        bindTitle: 'First time: enter the code from your company', bindBtn: 'Confirm', badCode: 'Wrong code, please check again',
+        usedCode: 'This code is already used. Ask your supervisor.', inactive: 'This account is disabled. Ask your supervisor.',
+        noLoc: 'Could not get location', noLocHelp: 'Allow LINE to use location in phone Settings, then tap again.', sendAnyway: 'Clock in without location',
+        outside: 'Recorded. Location is outside the site; your supervisor will check.', noLocSaved: 'Recorded (no location). Your supervisor will check.',
+        dup: 'Recorded. You just clocked a moment ago.', inaccurate: 'Recorded. Phone location is not very accurate.',
+        netErr: 'Network problem, not recorded. Please tap again.', authErr: 'Session expired. Close this screen and open it again.',
+        configErr: 'System is not set up yet. Ask your supervisor.', serverErr: 'System error, not recorded. Tell your supervisor.',
+        demo: 'Demo mode: nothing is sent', demoName: 'Demo worker' }
+};
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const DEMO = !CONFIG.LIFF_ID || !CONFIG.API_URL || params.get('demo') === '1';
+const state = { lang: 'zh', langPicked: false, token: null, name: '', today: [], busy: false, pending: null };
+
+function t(key) { return (T[state.lang] || T.zh)[key] || T.zh[key] || key; }
+
+function savedLang() { try { return localStorage.getItem('punch_lang'); } catch (e) { return null; } }
+function saveLang(v) { try { localStorage.setItem('punch_lang', v); } catch (e) {} }
+
+function setText() {
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
+  $('lang').value = state.lang;
+  $('btnIn').innerHTML = esc(t('in')) + '<small>' + esc(t('inHint')) + '</small>';
+  $('btnOut').innerHTML = esc(t('out')) + '<small>' + esc(t('outHint')) + '</small>';
+  $('bindTitle').textContent = t('bindTitle');
+  $('bindBtn').textContent = t('bindBtn');
+  $('todayTitle').textContent = t('today');
+  $('loading').textContent = t('loading');
+  $('demoBar').textContent = t('demo');
+  if (DEMO) $('who').textContent = t('demoName');
+  renderToday();
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function tick() {
+  const now = new Date();
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
+  $('clock').textContent = f.format(now);
+  const d = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
+  $('date').textContent = d.format(now);
+}
+
+function show(id, on) { $(id).classList.toggle('hidden', !on); }
+
+function showMsg(kind, big, small, action) {
+  const el = $('msg');
+  el.className = 'msg ' + kind;
+  el.innerHTML = (big ? '<span class="big">' + esc(big) + '</span>' : '') + (small ? esc(small) : '');
+  if (action) {
+    const b = document.createElement('button');
+    b.textContent = action.label;
+    b.addEventListener('click', action.run);
+    el.appendChild(b);
+  }
+}
+function clearMsg() { $('msg').className = 'msg hidden'; $('msg').innerHTML = ''; }
+
+function renderToday() {
+  const ul = $('today');
+  ul.innerHTML = '';
+  if (!state.today.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = t('none');
+    ul.appendChild(li);
+    return;
+  }
+  state.today.forEach((p) => {
+    const isOut = p.type === '下班';
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="tag ' + (isOut ? 'out' : 'in') + '">' + esc(isOut ? t('out') : t('in')) + '</span>' +
+                   '<span class="time">' + esc(p.time || '') + '</span>' +
+                   '<span class="site">' + esc(p.site || '') + '</span>';
+    ul.appendChild(li);
+  });
+}
+
+function setBusy(on) {
+  state.busy = on;
+  $('btnIn').disabled = on; $('btnOut').disabled = on; $('bindBtn').disabled = on;
+}
+
+/* ---------------- 跟後端講話 ---------------- */
+
+async function api(body) {
+  if (DEMO) return demoApi(body);
+  // 用純文字送出，瀏覽器才不會先多問一次（Apps Script 不回應那種詢問）
+  const res = await fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ token: state.token }, body)),
+    redirect: 'follow'
+  });
+  if (!res.ok) throw new Error('http ' + res.status);
+  return res.json();
+}
+
+function applyStatus(r) {
+  if (r.name) { state.name = r.name; $('who').textContent = r.name; }
+  if (r.lang && !state.langPicked && T[r.lang]) { state.lang = r.lang; }
+  if (Array.isArray(r.today)) state.today = r.today;
+  setText();
+}
+
+function showError(code) {
+  const map = { auth: 'authErr', config: 'configErr', setup: 'configErr', inactive: 'inactive', code: 'badCode', used: 'usedCode' };
+  showMsg('err', '', t(map[code] || 'serverErr'));
+}
+
+/* ---------------- 打卡 ---------------- */
+
+function getPosition() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    // 有些手機拒絕後完全不回應，所以自己設一個保險的時間上限
+    const timer = setTimeout(() => finish(null), 20000);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { clearTimeout(timer); finish({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }); },
+      () => { clearTimeout(timer); finish(null); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+async function punch(type, skipLocation) {
+  if (state.busy) return;
+  setBusy(true);
+  clearMsg();
+  let pos = null;
+  if (!skipLocation) {
+    showMsg('ok', '', t('locating'));
+    pos = await getPosition();
+    if (!pos) {
+      setBusy(false);
+      showMsg('warn', t('noLoc'), t('noLocHelp'), { label: t('sendAnyway'), run: () => punch(type, true) });
+      return;
+    }
+  }
+  showMsg('ok', '', t('sending'));
+  try {
+    const r = await api({ action: 'punch', type: type, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null, accuracy: pos ? pos.accuracy : null });
+    if (!r.ok) { showError(r.error); return; }
+    if (r.bound === false) { enterBind(); return; }
+    applyStatus(r);
+    const title = (type === 'out' ? t('okOut') : t('okIn')) + '  ' + (r.time || '');
+    const flags = r.flags || [];
+    let note = r.site || '';
+    let kind = 'ok';
+    if (flags.indexOf('沒有定位') >= 0) { kind = 'warn'; note = t('noLocSaved'); }
+    else if (flags.indexOf('不在工地範圍') >= 0 || flags.indexOf('尚未設定工地') >= 0) { kind = 'warn'; note = t('outside'); }
+    else if (flags.indexOf('重複打卡') >= 0) { kind = 'warn'; note = t('dup'); }
+    else if (flags.indexOf('定位不準') >= 0) { kind = 'warn'; note = (r.site ? r.site + '。' : '') + t('inaccurate'); }
+    showMsg(kind, title, note);
+  } catch (e) {
+    showMsg('err', '', t('netErr'));
+  } finally {
+    setBusy(false);
+  }
+}
+
+/* ---------------- 第一次綁定 ---------------- */
+
+function enterBind() {
+  show('loading', false); show('main', false); show('todayBox', false); show('bindBox', true);
+  setText();
+}
+
+async function bind() {
+  if (state.busy) return;
+  const code = $('code').value.trim();
+  if (!code) return;
+  setBusy(true); clearMsg();
+  try {
+    const r = await api({ action: 'bind', code: code });
+    if (!r.ok) { showError(r.error); return; }
+    enterMain(r);
+  } catch (e) {
+    showMsg('err', '', t('netErr'));
+  } finally {
+    setBusy(false);
+  }
+}
+
+function enterMain(r) {
+  show('loading', false); show('bindBox', false); show('main', true); show('todayBox', true);
+  applyStatus(r);
+}
+
+/* ---------------- 示範模式（沒有設定時） ---------------- */
+
+const demoState = { bound: params.get('bind') !== '1', today: [] };
+function demoApi(body) {
+  return new Promise((resolve) => setTimeout(() => {
+    const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+    if (body.action === 'bind') {
+      if (body.code !== '123456') return resolve({ ok: false, error: 'code' });
+      demoState.bound = true;
+      return resolve({ ok: true, bound: true, name: t('demoName'), today: demoState.today });
+    }
+    if (!demoState.bound) return resolve({ ok: true, bound: false });
+    if (body.action === 'punch') {
+      const typeText = body.type === 'out' ? '下班' : '上班';
+      const flags = [];
+      if (body.lat === null) flags.push('沒有定位');
+      else if (params.get('outside') === '1') flags.push('不在工地範圍');
+      const site = body.lat === null ? '' : '示範工地 A';
+      demoState.today.push({ type: typeText, time: now, site: site });
+      return resolve({ ok: true, bound: true, name: t('demoName'), type: body.type, time: now, site: site, flags: flags, today: demoState.today });
+    }
+    resolve({ ok: true, bound: true, name: t('demoName'), today: demoState.today });
+  }, 500));
+}
+
+/* ---------------- 開始 ---------------- */
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function start() {
+  const picked = savedLang();
+  if (picked && T[picked]) { state.lang = picked; state.langPicked = true; }
+  setText(); tick(); setInterval(tick, 10000);
+  $('lang').addEventListener('change', (e) => { state.lang = e.target.value; state.langPicked = true; saveLang(state.lang); setText(); });
+  $('btnIn').addEventListener('click', () => punch('in'));
+  $('btnOut').addEventListener('click', () => punch('out'));
+  $('bindBtn').addEventListener('click', bind);
+  show('demoBar', DEMO);
+
+  try {
+    if (!DEMO) {
+      await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
+      await liff.init({ liffId: CONFIG.LIFF_ID });
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      state.token = liff.getAccessToken();
+    }
+    const r = await api({ action: 'status' });
+    if (!r.ok) { show('loading', false); showError(r.error); return; }
+    if (r.bound === false) enterBind(); else enterMain(r);
+  } catch (e) {
+    show('loading', false);
+    showMsg('err', '', t('netErr'));
+  }
+}
+
+start();
+</script>
+</body>
+</html>
