@@ -23,6 +23,8 @@
   .who { font-size: 22px; font-weight: 700; word-break: break-word; }
   .date { color: var(--muted); font-size: 16px; }
   .clock { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; text-align: center; margin: 4px 0; }
+  .langbox { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex-shrink: 0; }
+  .langbox label { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; text-align: center; }
   select.lang { font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   .btns { display: grid; gap: 14px; }
   button.punch {
@@ -67,6 +69,8 @@
       <div class="who" id="who">&nbsp;</div>
       <div class="date" id="date"></div>
     </div>
+    <div class="langbox">
+    <label for="lang">語言（ภาษา）</label>
     <select class="lang" id="lang" aria-label="Language">
       <option value="zh">中文</option>
       <option value="id">Indonesia</option>
@@ -74,6 +78,7 @@
       <option value="th">ไทย</option>
       <option value="en">English</option>
     </select>
+    </div>
   </header>
 
   <div class="clock" id="clock">--:--</div>
