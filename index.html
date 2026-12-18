@@ -314,7 +314,7 @@ async function punch(type, skipLocation) {
     let note = r.site || '';
     let kind = 'ok';
     if (flags.indexOf('沒有定位') >= 0) { kind = 'warn'; note = t('noLocSaved'); }
-    else if (flags.indexOf('不在工地範圍') >= 0 || flags.indexOf('尚未設定工地') >= 0) { kind = 'warn'; note = t('outside'); }
+    else if (flags.indexOf('不在工地範圍') >= 0) { kind = 'warn'; note = t('outside'); }
     else if (flags.indexOf('重複打卡') >= 0) { kind = 'warn'; note = t('dup'); }
     else if (flags.indexOf('定位不準') >= 0) { kind = 'warn'; note = (r.site ? r.site + '。' : '') + t('inaccurate'); }
     showMsg(kind, title, note);
