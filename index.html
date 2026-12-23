@@ -122,7 +122,7 @@ const T = {
   zh: { in: '上班', out: '下班', inHint: '到工地時按', outHint: '離開時按', loading: '載入中…', locating: '正在取得位置…',
         sending: '傳送中…', okIn: '上班打卡成功', okOut: '下班打卡成功', today: '今天的紀錄', none: '今天還沒有打卡',
         bindTitle: '第一次使用：請輸入公司給你的綁定碼', bindBtn: '確認', badCode: '綁定碼不對，請再確認一次',
-        usedCode: '這組綁定碼已經有人用了，請找主管', inactive: '這個帳號已停用，請找主管',
+        usedCode: '這組綁定碼已經有人用了，請找主管', inactive: '這個帳號已停用，請找主管', locked: '試太多次了，請 1 小時後再試，或找主管。',
         noLoc: '拿不到手機位置', noLocHelp: '請到手機「設定」允許 LINE 使用位置，再按一次。', sendAnyway: '先不管位置，直接打卡',
         outside: '已記錄。位置不在工地範圍內，主管會再確認。', noLocSaved: '已記錄（沒有位置）。主管會再確認。',
         dup: '已記錄。你剛剛已經打過一次了。', inaccurate: '已記錄。手機定位不太準。',
@@ -132,7 +132,7 @@ const T = {
   id: { in: 'Masuk', out: 'Pulang', inHint: 'Tekan saat tiba', outHint: 'Tekan saat pulang', loading: 'Memuat…', locating: 'Mengambil lokasi…',
         sending: 'Mengirim…', okIn: 'Absen masuk berhasil', okOut: 'Absen pulang berhasil', today: 'Catatan hari ini', none: 'Belum ada absen hari ini',
         bindTitle: 'Pertama kali: masukkan kode dari perusahaan', bindBtn: 'OK', badCode: 'Kode salah, coba lagi',
-        usedCode: 'Kode ini sudah dipakai. Hubungi atasan.', inactive: 'Akun ini tidak aktif. Hubungi atasan.',
+        usedCode: 'Kode ini sudah dipakai. Hubungi atasan.', inactive: 'Akun ini tidak aktif. Hubungi atasan.', locked: 'Terlalu sering mencoba. Coba lagi 1 jam lagi, atau hubungi atasan.',
         noLoc: 'Lokasi tidak didapat', noLocHelp: 'Izinkan LINE memakai lokasi di Pengaturan HP, lalu tekan lagi.', sendAnyway: 'Absen tanpa lokasi',
         outside: 'Tercatat. Lokasi di luar area kerja, atasan akan memeriksa.', noLocSaved: 'Tercatat (tanpa lokasi). Atasan akan memeriksa.',
         dup: 'Tercatat. Anda baru saja absen.', inaccurate: 'Tercatat. Lokasi HP kurang akurat.',
@@ -142,7 +142,7 @@ const T = {
   vi: { in: 'Vào ca', out: 'Tan ca', inHint: 'Bấm khi đến nơi', outHint: 'Bấm khi về', loading: 'Đang tải…', locating: 'Đang lấy vị trí…',
         sending: 'Đang gửi…', okIn: 'Chấm công vào ca thành công', okOut: 'Chấm công tan ca thành công', today: 'Hôm nay', none: 'Hôm nay chưa chấm công',
         bindTitle: 'Lần đầu: nhập mã công ty đưa cho bạn', bindBtn: 'Xác nhận', badCode: 'Mã không đúng, hãy kiểm tra lại',
-        usedCode: 'Mã này đã có người dùng. Hãy báo quản lý.', inactive: 'Tài khoản đã ngừng. Hãy báo quản lý.',
+        usedCode: 'Mã này đã có người dùng. Hãy báo quản lý.', inactive: 'Tài khoản đã ngừng. Hãy báo quản lý.', locked: 'Thử quá nhiều lần. Hãy thử lại sau 1 giờ, hoặc báo quản lý.',
         noLoc: 'Không lấy được vị trí', noLocHelp: 'Vào Cài đặt điện thoại, cho phép LINE dùng vị trí, rồi bấm lại.', sendAnyway: 'Chấm công không có vị trí',
         outside: 'Đã ghi. Vị trí ngoài công trường, quản lý sẽ kiểm tra.', noLocSaved: 'Đã ghi (không có vị trí). Quản lý sẽ kiểm tra.',
         dup: 'Đã ghi. Bạn vừa chấm công rồi.', inaccurate: 'Đã ghi. Định vị không chính xác lắm.',
@@ -152,7 +152,7 @@ const T = {
   th: { in: 'เข้างาน', out: 'เลิกงาน', inHint: 'กดเมื่อมาถึง', outHint: 'กดเมื่อกลับ', loading: 'กำลังโหลด…', locating: 'กำลังหาตำแหน่ง…',
         sending: 'กำลังส่ง…', okIn: 'ลงเวลาเข้างานสำเร็จ', okOut: 'ลงเวลาเลิกงานสำเร็จ', today: 'วันนี้', none: 'วันนี้ยังไม่ได้ลงเวลา',
         bindTitle: 'ครั้งแรก: ใส่รหัสที่บริษัทให้', bindBtn: 'ยืนยัน', badCode: 'รหัสไม่ถูกต้อง ลองอีกครั้ง',
-        usedCode: 'รหัสนี้ถูกใช้แล้ว กรุณาแจ้งหัวหน้า', inactive: 'บัญชีนี้ถูกปิด กรุณาแจ้งหัวหน้า',
+        usedCode: 'รหัสนี้ถูกใช้แล้ว กรุณาแจ้งหัวหน้า', inactive: 'บัญชีนี้ถูกปิด กรุณาแจ้งหัวหน้า', locked: 'ลองหลายครั้งเกินไป กรุณาลองใหม่ในอีก 1 ชั่วโมง หรือแจ้งหัวหน้า',
         noLoc: 'หาตำแหน่งไม่ได้', noLocHelp: 'ไปที่การตั้งค่ามือถือ อนุญาตให้ LINE ใช้ตำแหน่ง แล้วกดอีกครั้ง', sendAnyway: 'ลงเวลาโดยไม่มีตำแหน่ง',
         outside: 'บันทึกแล้ว ตำแหน่งอยู่นอกพื้นที่งาน หัวหน้าจะตรวจสอบ', noLocSaved: 'บันทึกแล้ว (ไม่มีตำแหน่ง) หัวหน้าจะตรวจสอบ',
         dup: 'บันทึกแล้ว คุณเพิ่งลงเวลาไป', inaccurate: 'บันทึกแล้ว ตำแหน่งมือถือไม่ค่อยแม่น',
@@ -162,7 +162,7 @@ const T = {
   en: { in: 'Clock in', out: 'Clock out', inHint: 'Tap when you arrive', outHint: 'Tap when you leave', loading: 'Loading…', locating: 'Getting location…',
         sending: 'Sending…', okIn: 'Clocked in', okOut: 'Clocked out', today: 'Today', none: 'No records today',
         bindTitle: 'First time: enter the code from your company', bindBtn: 'Confirm', badCode: 'Wrong code, please check again',
-        usedCode: 'This code is already used. Ask your supervisor.', inactive: 'This account is disabled. Ask your supervisor.',
+        usedCode: 'This code is already used. Ask your supervisor.', inactive: 'This account is disabled. Ask your supervisor.', locked: 'Too many tries. Try again in 1 hour, or ask your supervisor.',
         noLoc: 'Could not get location', noLocHelp: 'Allow LINE to use location in phone Settings, then tap again.', sendAnyway: 'Clock in without location',
         outside: 'Recorded. Location is outside the site; your supervisor will check.', noLocSaved: 'Recorded (no location). Your supervisor will check.',
         dup: 'Recorded. You just clocked a moment ago.', inaccurate: 'Recorded. Phone location is not very accurate.',
@@ -268,7 +268,7 @@ function applyStatus(r) {
 }
 
 function showError(code) {
-  const map = { auth: 'authErr', config: 'configErr', setup: 'configErr', inactive: 'inactive', code: 'badCode', used: 'usedCode' };
+  const map = { auth: 'authErr', config: 'configErr', setup: 'configErr', inactive: 'inactive', code: 'badCode', used: 'usedCode', locked: 'locked' };
   showMsg('err', '', t(map[code] || 'serverErr'));
 }
 
