@@ -123,7 +123,11 @@ const T = {
         sending: '傳送中…', okIn: '上班打卡成功', okOut: '下班打卡成功', today: '今天的紀錄', none: '今天還沒有打卡',
         bindTitle: '第一次使用：請輸入公司給你的綁定碼', bindBtn: '確認', badCode: '綁定碼不對，請再確認一次',
         usedCode: '這組綁定碼已經有人用了，請找主管', inactive: '這個帳號已停用，請找主管', locked: '試太多次了，請 1 小時後再試，或找主管。',
-        noLoc: '拿不到手機位置', noLocHelp: '請到手機「設定」允許 LINE 使用位置，再按一次。', sendAnyway: '先不管位置，直接打卡',
+        noLoc: '拿不到手機位置', noLocHelp: '請到手機「設定」允許 LINE 使用位置，再按一次。',
+        noLocIos: '請這樣打開 LINE 的位置權限：\n1. 打開手機的「設定」\n2. 找到「LINE」（找不到就先點「App」）\n3. 點「位置」，選「使用 App 期間」\n4. 回到這裡，再按一次',
+        noLocAndroid: '請這樣打開 LINE 的位置權限：\n1. 打開手機的「設定」\n2. 點「應用程式」，找到「LINE」\n3. 點「權限」，再點「位置」，選「允許」\n4. 回到這裡，再按一次',
+        noLocWeak: '手機現在定位不到。請確認手機的定位（GPS）有打開，到室外再按一次。',
+        sendAnyway: '先不管位置，直接打卡',
         outside: '已記錄。位置不在工地範圍內，主管會再確認。', noLocSaved: '已記錄（沒有位置）。主管會再確認。',
         dup: '已記錄。你剛剛已經打過一次了。', inaccurate: '已記錄。手機定位不太準。',
         netErr: '網路有問題，沒有打卡成功，請再按一次。', authErr: '登入過期了，請關掉這個畫面再重新打開。',
@@ -133,7 +137,11 @@ const T = {
         sending: 'Mengirim…', okIn: 'Absen masuk berhasil', okOut: 'Absen pulang berhasil', today: 'Catatan hari ini', none: 'Belum ada absen hari ini',
         bindTitle: 'Pertama kali: masukkan kode dari perusahaan', bindBtn: 'OK', badCode: 'Kode salah, coba lagi',
         usedCode: 'Kode ini sudah dipakai. Hubungi atasan.', inactive: 'Akun ini tidak aktif. Hubungi atasan.', locked: 'Terlalu sering mencoba. Coba lagi 1 jam lagi, atau hubungi atasan.',
-        noLoc: 'Lokasi tidak didapat', noLocHelp: 'Izinkan LINE memakai lokasi di Pengaturan HP, lalu tekan lagi.', sendAnyway: 'Absen tanpa lokasi',
+        noLoc: 'Lokasi tidak didapat', noLocHelp: 'Izinkan LINE memakai lokasi di Pengaturan HP, lalu tekan lagi.',
+        noLocIos: 'Izinkan LINE memakai lokasi:\n1. Buka "Pengaturan" HP\n2. Cari "LINE" (kalau tidak ada, tekan "App" dulu)\n3. Tekan "Lokasi", pilih "Saat Menggunakan App"\n4. Kembali ke sini, lalu tekan lagi',
+        noLocAndroid: 'Izinkan LINE memakai lokasi:\n1. Buka "Setelan" HP\n2. Tekan "Aplikasi", cari "LINE"\n3. Tekan "Izin", lalu "Lokasi", pilih "Izinkan"\n4. Kembali ke sini, lalu tekan lagi',
+        noLocWeak: 'HP belum bisa mendapat lokasi. Pastikan lokasi (GPS) HP menyala, pindah ke luar ruangan, lalu tekan lagi.',
+        sendAnyway: 'Absen tanpa lokasi',
         outside: 'Tercatat. Lokasi di luar area kerja, atasan akan memeriksa.', noLocSaved: 'Tercatat (tanpa lokasi). Atasan akan memeriksa.',
         dup: 'Tercatat. Anda baru saja absen.', inaccurate: 'Tercatat. Lokasi HP kurang akurat.',
         netErr: 'Jaringan bermasalah, absen gagal. Tekan lagi.', authErr: 'Sesi habis. Tutup layar ini lalu buka lagi.',
@@ -143,7 +151,11 @@ const T = {
         sending: 'Đang gửi…', okIn: 'Chấm công vào ca thành công', okOut: 'Chấm công tan ca thành công', today: 'Hôm nay', none: 'Hôm nay chưa chấm công',
         bindTitle: 'Lần đầu: nhập mã công ty đưa cho bạn', bindBtn: 'Xác nhận', badCode: 'Mã không đúng, hãy kiểm tra lại',
         usedCode: 'Mã này đã có người dùng. Hãy báo quản lý.', inactive: 'Tài khoản đã ngừng. Hãy báo quản lý.', locked: 'Thử quá nhiều lần. Hãy thử lại sau 1 giờ, hoặc báo quản lý.',
-        noLoc: 'Không lấy được vị trí', noLocHelp: 'Vào Cài đặt điện thoại, cho phép LINE dùng vị trí, rồi bấm lại.', sendAnyway: 'Chấm công không có vị trí',
+        noLoc: 'Không lấy được vị trí', noLocHelp: 'Vào Cài đặt điện thoại, cho phép LINE dùng vị trí, rồi bấm lại.',
+        noLocIos: 'Cho phép LINE dùng vị trí:\n1. Mở "Cài đặt" của điện thoại\n2. Tìm "LINE" (không thấy thì bấm "Ứng dụng" trước)\n3. Bấm "Vị trí", chọn "Khi dùng ứng dụng"\n4. Quay lại đây rồi bấm lại',
+        noLocAndroid: 'Cho phép LINE dùng vị trí:\n1. Mở "Cài đặt" của điện thoại\n2. Bấm "Ứng dụng", tìm "LINE"\n3. Bấm "Quyền", rồi "Vị trí", chọn "Cho phép"\n4. Quay lại đây rồi bấm lại',
+        noLocWeak: 'Điện thoại chưa lấy được vị trí. Hãy bật định vị (GPS), ra ngoài trời rồi bấm lại.',
+        sendAnyway: 'Chấm công không có vị trí',
         outside: 'Đã ghi. Vị trí ngoài công trường, quản lý sẽ kiểm tra.', noLocSaved: 'Đã ghi (không có vị trí). Quản lý sẽ kiểm tra.',
         dup: 'Đã ghi. Bạn vừa chấm công rồi.', inaccurate: 'Đã ghi. Định vị không chính xác lắm.',
         netErr: 'Lỗi mạng, chưa chấm công được. Hãy bấm lại.', authErr: 'Hết phiên. Hãy đóng màn hình này rồi mở lại.',
@@ -153,7 +165,11 @@ const T = {
         sending: 'กำลังส่ง…', okIn: 'ลงเวลาเข้างานสำเร็จ', okOut: 'ลงเวลาเลิกงานสำเร็จ', today: 'วันนี้', none: 'วันนี้ยังไม่ได้ลงเวลา',
         bindTitle: 'ครั้งแรก: ใส่รหัสที่บริษัทให้', bindBtn: 'ยืนยัน', badCode: 'รหัสไม่ถูกต้อง ลองอีกครั้ง',
         usedCode: 'รหัสนี้ถูกใช้แล้ว กรุณาแจ้งหัวหน้า', inactive: 'บัญชีนี้ถูกปิด กรุณาแจ้งหัวหน้า', locked: 'ลองหลายครั้งเกินไป กรุณาลองใหม่ในอีก 1 ชั่วโมง หรือแจ้งหัวหน้า',
-        noLoc: 'หาตำแหน่งไม่ได้', noLocHelp: 'ไปที่การตั้งค่ามือถือ อนุญาตให้ LINE ใช้ตำแหน่ง แล้วกดอีกครั้ง', sendAnyway: 'ลงเวลาโดยไม่มีตำแหน่ง',
+        noLoc: 'หาตำแหน่งไม่ได้', noLocHelp: 'ไปที่การตั้งค่ามือถือ อนุญาตให้ LINE ใช้ตำแหน่ง แล้วกดอีกครั้ง',
+        noLocIos: 'เปิดสิทธิ์ตำแหน่งให้ LINE ตามนี้:\n1. เปิด "การตั้งค่า" ของมือถือ\n2. หา "LINE" (ถ้าไม่เจอ กด "แอป" ก่อน)\n3. กด "ตำแหน่งที่ตั้ง" แล้วเลือก "ขณะใช้แอป"\n4. กลับมาที่หน้านี้ แล้วกดอีกครั้ง',
+        noLocAndroid: 'เปิดสิทธิ์ตำแหน่งให้ LINE ตามนี้:\n1. เปิด "การตั้งค่า" ของมือถือ\n2. กด "แอป" แล้วหา "LINE"\n3. กด "สิทธิ์" แล้วกด "ตำแหน่ง" เลือก "อนุญาต"\n4. กลับมาที่หน้านี้ แล้วกดอีกครั้ง',
+        noLocWeak: 'มือถือหาตำแหน่งไม่ได้ตอนนี้ กรุณาเปิดตำแหน่ง (GPS) ของมือถือ ออกไปที่โล่งแล้วกดอีกครั้ง',
+        sendAnyway: 'ลงเวลาโดยไม่มีตำแหน่ง',
         outside: 'บันทึกแล้ว ตำแหน่งอยู่นอกพื้นที่งาน หัวหน้าจะตรวจสอบ', noLocSaved: 'บันทึกแล้ว (ไม่มีตำแหน่ง) หัวหน้าจะตรวจสอบ',
         dup: 'บันทึกแล้ว คุณเพิ่งลงเวลาไป', inaccurate: 'บันทึกแล้ว ตำแหน่งมือถือไม่ค่อยแม่น',
         netErr: 'เครือข่ายมีปัญหา ลงเวลาไม่สำเร็จ กดอีกครั้ง', authErr: 'หมดเวลาเข้าสู่ระบบ ปิดหน้านี้แล้วเปิดใหม่',
@@ -163,7 +179,11 @@ const T = {
         sending: 'Sending…', okIn: 'Clocked in', okOut: 'Clocked out', today: 'Today', none: 'No records today',
         bindTitle: 'First time: enter the code from your company', bindBtn: 'Confirm', badCode: 'Wrong code, please check again',
         usedCode: 'This code is already used. Ask your supervisor.', inactive: 'This account is disabled. Ask your supervisor.', locked: 'Too many tries. Try again in 1 hour, or ask your supervisor.',
-        noLoc: 'Could not get location', noLocHelp: 'Allow LINE to use location in phone Settings, then tap again.', sendAnyway: 'Clock in without location',
+        noLoc: 'Could not get location', noLocHelp: 'Allow LINE to use location in phone Settings, then tap again.',
+        noLocIos: 'Allow LINE to use location:\n1. Open the phone\'s "Settings"\n2. Find "LINE" (if you can\'t see it, tap "Apps" first)\n3. Tap "Location", choose "While Using the App"\n4. Come back here and tap again',
+        noLocAndroid: 'Allow LINE to use location:\n1. Open the phone\'s "Settings"\n2. Tap "Apps", find "LINE"\n3. Tap "Permissions", then "Location", choose "Allow"\n4. Come back here and tap again',
+        noLocWeak: 'The phone cannot find its location right now. Make sure location (GPS) is on, go outdoors, then tap again.',
+        sendAnyway: 'Clock in without location',
         outside: 'Recorded. Location is outside the site; your supervisor will check.', noLocSaved: 'Recorded (no location). Your supervisor will check.',
         dup: 'Recorded. You just clocked a moment ago.', inaccurate: 'Recorded. Phone location is not very accurate.',
         netErr: 'Network problem, not recorded. Please tap again.', authErr: 'Session expired. Close this screen and open it again.',
@@ -210,7 +230,7 @@ function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function showMsg(kind, big, small, action) {
   const el = $('msg');
   el.className = 'msg ' + kind;
-  el.innerHTML = (big ? '<span class="big">' + esc(big) + '</span>' : '') + (small ? esc(small) : '');
+  el.innerHTML = (big ? '<span class="big">' + esc(big) + '</span>' : '') + (small ? esc(small).replace(/\n/g, '<br>') : '');
   if (action) {
     const b = document.createElement('button');
     b.textContent = action.label;
@@ -274,6 +294,15 @@ function showError(code) {
 
 /* ---------------- 打卡 ---------------- */
 
+/** 拿不到位置時要顯示哪一段說明：定位不到，或沒有權限（iPhone 和 Android 的設定步驟不一樣） */
+function locHelp(pos) {
+  if (pos && pos.failed === 'weak') return t('noLocWeak');
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua)) return t('noLocIos');
+  if (/Android/.test(ua)) return t('noLocAndroid');
+  return t('noLocHelp');
+}
+
 function getPosition() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve(null);
@@ -283,7 +312,8 @@ function getPosition() {
     const timer = setTimeout(() => finish(null), 20000);
     navigator.geolocation.getCurrentPosition(
       (pos) => { clearTimeout(timer); finish({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }); },
-      () => { clearTimeout(timer); finish(null); },
+      // 1＝沒有位置權限；2、3＝有權限但定位不到（室內、GPS 沒開、太久沒回應）
+      (err) => { clearTimeout(timer); finish(err && err.code !== 1 ? { failed: 'weak' } : null); },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   });
@@ -297,9 +327,9 @@ async function punch(type, skipLocation) {
   if (!skipLocation) {
     showMsg('ok', '', t('locating'));
     pos = await getPosition();
-    if (!pos) {
+    if (!pos || pos.failed) {
       setBusy(false);
-      showMsg('warn', t('noLoc'), t('noLocHelp'), { label: t('sendAnyway'), run: () => punch(type, true) });
+      showMsg('warn', t('noLoc'), locHelp(pos), { label: t('sendAnyway'), run: () => punch(type, true) });
       return;
     }
   }
